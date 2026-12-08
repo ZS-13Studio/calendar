@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>31 секрет зимы</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height:100%; margin:0; }
+  body {
+    background: #050810; color: #e8eefc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; }
+
+  #sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse at 50% 30%, transparent 40%, rgba(0,0,0,.6) 100%);
+  }
+
+  #topBtns {
+    position: fixed; top: 14px; right: 14px; z-index: 25;
+    display: flex; gap: 8px;
+  }
+  .topBtn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgba(140,180,255,.25);
+    background: rgba(15,25,48,.55);
+    color: #cfe0ff; font-size: 16px; cursor: pointer;
+    transition: all .25s;
+    backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .topBtn:hover { background: rgba(30,50,90,.75); border-color: rgba(160,200,255,.5); }
+  #musicBtn.off { color: #4a5d80; border-color: rgba(120,160,240,.12); }
+  #musicBtn.off::after {
+    content: ""; position: absolute; width: 22px; height: 1.5px;
+    background: currentColor; transform: rotate(-45deg);
+  }
+
+  #wrap {
+    position: relative; z-index: 2;
+    max-width: 820px; margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+  #title {
+    font-family: Georgia, serif; font-style: italic;
+    font-weight: 400;
+    font-size: clamp(24px, 6vw, 40px);
+    letter-spacing: .02em; text-align: center; margin: 0 0 8px;
+    background: linear-gradient(120deg, #cfe0ff, #8aaeff 50%, #c7b0ff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 60px rgba(120,160,255,.3);
+  }
+  #sub {
+    text-align: center;
+    font-size: clamp(12px, 3.2vw, 14px);
+    letter-spacing: .18em; text-transform: uppercase;
+    color: #6d7fa3; margin: 0 0 20px;
+  }
+
+  #progressRow {
+    max-width: 480px; margin: 0 auto 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  #progressBar {
+    flex: 1; height: 5px;
+    background: rgba(120,160,240,.14);
+    border-radius: 3px; overflow: hidden;
+  }
+  #progressFill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #6a8fff, #b0c8ff, #ffd166);
+    border-radius: 3px;
+    transition: width .6s cubic-bezier(.3,.9,.4,1.2);
+    box-shadow: 0 0 12px rgba(160,200,255,.6);
+  }
+  #progressText {
+    font-size: 12px; letter-spacing: .08em;
+    color: #93a6c9; white-space: nowrap;
+  }
+  #progressText b { color: #cfe0ff; font-weight: 600; }
+  #resetAllBtn {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid rgba(140,180,255,.2);
+    background: rgba(15,25,48,.5);
+    color: #8fa8cf; font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; flex: 0 0 auto;
+  }
+  #resetAllBtn:hover {
+    background: rgba(40,60,100,.7); color: #e5eeff;
+    border-color: rgba(160,200,255,.5);
+    transform: rotate(-180deg);
+  }
+
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px; max-width: 640px; margin: 0 auto;
+  }
+  @media (max-width: 560px) {
+    #grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  }
+
+  .cell {
+    position: relative; aspect-ratio: 1;
+    border: none; padding: 0; background: transparent;
+    cursor: pointer; perspective: 600px; outline: none;
+  }
+  .cell .inner {
+    position: relative; width: 100%; height: 100%;
+    transition: transform .7s cubic-bezier(.5,.2,.3,1.2);
+    transform-style: preserve-3d;
+  }
+  .cell.opened .inner { transform: rotateY(180deg); }
+  .cell .face {
+    position: absolute; inset: 0; border-radius: 12px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .cell .front {
+    background: linear-gradient(135deg, #1e2a4a 0%, #14203a 100%);
+    border: 1px solid rgba(140,180,255,.22);
+    box-shadow: inset 0 1px 0 rgba(180,215,255,.12), 0 4px 14px rgba(0,0,0,.35);
+    flex-direction: column;
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+  }
+  .cell .front::before, .cell .front::after {
+    content: ""; position: absolute;
+    background: linear-gradient(90deg, #6a8fff, #a8c8ff);
+    box-shadow: 0 0 8px rgba(140,180,255,.5);
+  }
+  .cell .front::before {
+    left: 50%; top: 0; bottom: 0; width: 2px;
+    transform: translateX(-50%); opacity: .55;
+  }
+  .cell .front::after {
+    top: 50%; left: 0; right: 0; height: 2px;
+    transform: translateY(-50%); opacity: .55;
+  }
+  .cell .num {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: clamp(18px, 4.5vw, 26px); font-weight: 300;
+    color: #cfe0ff; z-index: 1; position: relative;
+    text-shadow: 0 0 12px rgba(140,180,255,.6);
+  }
+  .cell .bow {
+    position: absolute; top: -3px; left: 50%;
+    width: 26px; height: 12px; transform: translateX(-50%);
+    z-index: 2; opacity: .85;
+  }
+  .cell .bow::before, .cell .bow::after {
+    content: ""; position: absolute;
+    width: 13px; height: 12px;
+    border: 1.5px solid #a8c8ff;
+    background: rgba(140,180,255,.22);
+    border-radius: 50% 50% 50% 0;
+    box-shadow: 0 0 6px rgba(140,180,255,.4);
+  }
+  .cell .bow::before { left: 0; transform: rotate(-45deg); }
+  .cell .bow::after  { right: 0; transform: rotate(45deg); border-radius: 50% 50% 0 50%; }
+
+  .cell:not(.locked):not(.opened):hover .front {
+    border-color: rgba(180,210,255,.6);
+    box-shadow: inset 0 1px 0 rgba(180,215,255,.2), 0 6px 22px rgba(90,140,240,.35), 0 0 30px rgba(120,180,255,.3);
+    transform: translateY(-2px);
+  }
+  .cell:not(.locked):not(.opened):active .front { transform: translateY(0) scale(.96); }
+
+  .cell.locked { cursor: not-allowed; }
+  .cell.locked .front { opacity: .32; filter: grayscale(.5); }
+  .cell.locked .bow { opacity: .3; }
+
+  .cell .back {
+    background: radial-gradient(circle at 50% 30%, #3a5a9a 0%, #1a2a50 60%, #0e1830 100%);
+    border: 1px solid rgba(200,220,255,.5);
+    transform: rotateY(180deg);
+    box-shadow: 0 0 22px rgba(120,180,255,.5), inset 0 0 20px rgba(160,200,255,.15);
+    font-size: clamp(20px, 4.6vw, 26px);
+    animation: openedPulse 3s ease-in-out infinite;
+    flex-direction: column; gap: 2px;
+    padding: 4px;
+  }
+  @keyframes openedPulse {
+    0%,100% { box-shadow: 0 0 22px rgba(120,180,255,.5), inset 0 0 20px rgba(160,200,255,.15); }
+    50% { box-shadow: 0 0 34px rgba(160,200,255,.7), inset 0 0 26px rgba(200,225,255,.25); }
+  }
+  .cell .back .emoji {
+    line-height: 1;
+    filter: drop-shadow(0 0 6px rgba(255,220,140,.7));
+    animation: emojiBreathe 3s ease-in-out infinite;
+  }
+  @keyframes emojiBreathe {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  .cell .back .photo {
+    width: 100%; height: 100%;
+    object-fit: cover; border-radius: 10px;
+    animation: photoIn .6s ease;
+  }
+  @keyframes photoIn {
+    0% { opacity: 0; transform: scale(.9); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .cell.just-opened .back { animation: flashOpen .8s ease-out; }
+  @keyframes flashOpen {
+    0% { box-shadow: 0 0 0 0 rgba(255,220,140,.9), inset 0 0 20px rgba(255,220,140,.6); }
+    100% { box-shadow: 0 0 22px rgba(120,180,255,.5), inset 0 0 20px rgba(160,200,255,.15); }
+  }
+
+  #countdown {
+    max-width: 640px; margin: 34px auto 0;
+    padding: 20px 18px;
+    background: rgba(15,25,48,.45);
+    border: 1px solid rgba(120,160,240,.15);
+    border-radius: 16px; backdrop-filter: blur(8px);
+    text-align: center;
+  }
+  #countdownTitle {
+    font-size: 10px; letter-spacing: .3em;
+    color: #6d7fa3; text-transform: uppercase;
+    margin: 0 0 14px;
+  }
+  #cdClock {
+    display: flex; justify-content: center; align-items: flex-start;
+    gap: clamp(6px, 1.5vw, 14px);
+    font-variant-numeric: tabular-nums;
+  }
+  .cdUnit { display: flex; flex-direction: column; align-items: center; }
+  .cdUnit .num {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: clamp(24px, 6.5vw, 36px); font-weight: 300;
+    color: #eaf3ff; line-height: 1; letter-spacing: -.02em;
+    text-shadow: 0 0 15px rgba(140,180,255,.55), 0 0 34px rgba(90,140,240,.3);
+  }
+  .cdUnit .lbl {
+    font-size: 9px; letter-spacing: .2em;
+    color: #4a6288; text-transform: uppercase;
+    margin-top: 8px;
+  }
+  .cdSep {
+    font-family: ui-monospace, monospace;
+    font-size: clamp(20px, 5.5vw, 30px); font-weight: 200;
+    color: #334a6e; line-height: 1;
+    padding-top: clamp(2px, .5vw, 4px);
+    animation: cdBlink 1s step-end infinite;
+  }
+  @keyframes cdBlink { 50% { opacity: .35; } }
+  #cdClock.final .num {
+    color: #fff2cc;
+    text-shadow: 0 0 25px rgba(255,220,140,.9), 0 0 60px rgba(255,180,80,.5);
+    animation: finalFlash 1s ease-in-out infinite;
+  }
+  @keyframes finalFlash { 0%,100% { opacity: 1; } 50% { opacity: .6; } }
+  #cdYear {
+    font-size: 10px; letter-spacing: .3em;
+    color: #4a6288; margin-top: 12px;
+    text-transform: uppercase;
+  }
+
+  /* ---------- МОДАЛКА ---------- */
+  #modal {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(3,6,14,.85);
+    backdrop-filter: blur(14px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .4s ease;
+    padding: 20px; overflow-y: auto;
+  }
+  #modal.show { opacity: 1; pointer-events: auto; }
+  #modalInner {
+    position: relative;
+    width: 100%; max-width: 460px;
+    transform: translateY(20px) scale(.98);
+    transition: transform .4s cubic-bezier(.2,.9,.3,1.2);
+    text-align: center;
+  }
+  #modal.show #modalInner { transform: translateY(0) scale(1); }
+
+  #modalClose {
+    position: absolute; top: -6px; right: 0;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(140,180,255,.2);
+    background: rgba(15,25,48,.6);
+    color: #b8caed; font-size: 18px; cursor: pointer;
+    transition: background .2s;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1; z-index: 2;
+  }
+  #modalClose:hover { background: rgba(30,50,90,.85); }
+
+  #modalDay {
+    font-size: 11px; letter-spacing: .3em;
+    color: #6d7fa3; text-transform: uppercase;
+    margin: 0 0 18px;
+  }
+
+  #gift {
+    width: 84px; height: 84px;
+    margin: 0 auto 22px; position: relative;
+    perspective: 400px;
+    transition: opacity .4s;
+  }
+  #gift.open { opacity: 0; height: 0; margin: 0; pointer-events: none; }
+  #giftBox {
+    width: 100%; height: 100%; position: relative;
+    animation: giftBreathe 3s ease-in-out infinite;
+  }
+  @keyframes giftBreathe {
+    0%,100% { transform: translateY(0) rotateZ(-2deg); }
+    50% { transform: translateY(-4px) rotateZ(2deg); }
+  }
+  #giftLid {
+    position: absolute; top: -10px; left: -4px; right: -4px; height: 22px;
+    background: linear-gradient(180deg, #a83a4a, #8a2e3c);
+    border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  }
+  #giftLid::after {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 2px; background: #ffd166; transform: translateX(-50%);
+  }
+  #giftBody {
+    position: absolute; inset: 12px 0 0;
+    background: linear-gradient(160deg, #8a2e3c, #6a2230);
+    border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.5);
+  }
+  #giftBody::before, #giftBody::after {
+    content: ""; position: absolute;
+    background: #ffd166; box-shadow: 0 0 4px rgba(255,210,110,.6);
+  }
+  #giftBody::before { left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); }
+  #giftBody::after  { top: 50%; left: 0; right: 0; height: 2px; transform: translateY(-50%); }
+  #giftBow {
+    position: absolute; top: -20px; left: 50%;
+    width: 40px; height: 20px; transform: translateX(-50%); z-index: 2;
+  }
+  #giftBow::before, #giftBow::after {
+    content: ""; position: absolute;
+    width: 20px; height: 18px;
+    border: 2px solid #ffd166;
+    background: rgba(255,210,110,.3);
+    border-radius: 50% 50% 50% 0;
+    box-shadow: 0 0 8px rgba(255,210,110,.6);
+  }
+  #giftBow::before { left: 0; transform: rotate(-45deg); }
+  #giftBow::after  { right: 0; transform: rotate(45deg); border-radius: 50% 50% 0 50%; }
+
+  #verse {
+    font-family: Georgia, serif; font-style: italic;
+    font-size: clamp(15px, 3.8vw, 17px); line-height: 1.7;
+    color: #eaf3ff; margin: 0 0 22px;
+    padding: 14px 18px;
+    background: rgba(20,32,60,.5);
+    border: 1px solid rgba(140,180,255,.18);
+    border-radius: 12px;
+    white-space: pre-line;
+    text-shadow: 0 0 20px rgba(140,180,255,.3);
+  }
+  #verse.error { animation: verseShake .4s ease; border-color: rgba(255,120,120,.5); }
+  @keyframes verseShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  #answers { display: grid; gap: 8px; margin-bottom: 16px; }
+  .answer {
+    padding: 12px 16px; font-size: 14px;
+    color: #dce6fb; text-align: left;
+    background: rgba(15,25,48,.6);
+    border: 1px solid rgba(120,160,240,.2);
+    border-radius: 10px; cursor: pointer;
+    transition: all .2s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .answer .letter {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(120,160,240,.15);
+    border: 1px solid rgba(120,160,240,.35);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #8fb8ff; flex: 0 0 auto;
+    transition: all .2s;
+  }
+  .answer:hover {
+    border-color: rgba(160,200,255,.55);
+    background: rgba(25,40,75,.85);
+    color: #eaf3ff; transform: translateX(2px);
+  }
+  .answer:hover .letter { background: rgba(140,180,255,.3); color: #eaf3ff; }
+  .answer.wrong {
+    border-color: rgba(255,120,120,.6);
+    background: rgba(80,20,30,.5);
+    animation: wrongShake .4s ease;
+  }
+  .answer.wrong .letter {
+    background: rgba(255,120,120,.3);
+    border-color: rgba(255,120,120,.6); color: #ffaaaa;
+  }
+  @keyframes wrongShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .answer.right {
+    border-color: rgba(160,255,180,.7);
+    background: linear-gradient(135deg, rgba(40,110,70,.5), rgba(20,70,45,.4));
+    color: #c8ffe0;
+    box-shadow: 0 0 20px rgba(100,255,150,.3);
+  }
+  .answer.right .letter {
+    background: rgba(160,255,180,.4);
+    border-color: rgba(160,255,180,.7); color: #0a2010;
+  }
+
+  #result {
+    display: none;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(60,90,150,.5), rgba(30,50,100,.4));
+    border: 1px solid rgba(200,220,255,.35);
+    border-radius: 14px;
+    box-shadow: 0 0 40px rgba(120,180,255,.25);
+    animation: resultIn .7s cubic-bezier(.2,.9,.3,1.2);
+  }
+  #result.show { display: block; }
+  @keyframes resultIn {
+    0% { opacity: 0; transform: scale(.92) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  #result .bigEmoji {
+    font-size: 64px; line-height: 1;
+    margin: 0 0 14px; display: block;
+    filter: drop-shadow(0 0 20px rgba(255,220,140,.7));
+    animation: bigEmojiIn .8s cubic-bezier(.2,.9,.3,1.4);
+  }
+  @keyframes bigEmojiIn {
+    0% { opacity: 0; transform: scale(.3) rotate(-15deg); }
+    60% { opacity: 1; transform: scale(1.15) rotate(5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  #result .photoLarge {
+    max-width: 100%; max-height: 220px;
+    border-radius: 10px; margin: 0 auto 14px;
+    display: block;
+    box-shadow: 0 6px 24px rgba(0,0,0,.5), 0 0 30px rgba(120,180,255,.3);
+    animation: bigEmojiIn .8s cubic-bezier(.2,.9,.3,1.4);
+  }
+  #result .label {
+    font-size: 10px; letter-spacing: .3em;
+    color: #8fb8ff; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  #result .text {
+    font-family: Georgia, serif; font-style: italic;
+    font-size: clamp(15px, 3.8vw, 18px);
+    line-height: 1.65;
+    color: #eaf3ff;
+    text-shadow: 0 0 20px rgba(140,180,255,.4);
+  }
+
+  /* ---------- БЛОК ФОТО ---------- */
+  #photoBlock {
+    margin-top: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px;
+  }
+  #photoBlock.hidden { display: none; }
+  #photoBtn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #cfe0ff;
+    background: rgba(20,32,60,.7);
+    border: 1px dashed rgba(140,180,255,.4);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  #photoBtn:hover {
+    border-color: rgba(160,200,255,.8);
+    background: rgba(30,50,90,.85);
+    color: #eaf3ff;
+  }
+  #photoBtn:disabled { opacity: .5; cursor: wait; }
+  #photoDeleteBtn {
+    padding: 6px 14px;
+    font-size: 11px; letter-spacing: .1em;
+    color: #ff9999;
+    background: transparent;
+    border: 1px solid rgba(255,120,120,.3);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  #photoDeleteBtn:hover {
+    background: rgba(80,20,30,.5);
+    border-color: rgba(255,120,120,.6);
+    color: #ffc0c0;
+  }
+  #photoHint {
+    font-size: 10px; letter-spacing: .12em;
+    color: #4a6288;
+    max-width: 280px; line-height: 1.5;
+    text-align: center;
+  }
+
+  #hintText {
+    font-size: 11px; letter-spacing: .2em;
+    color: #4a6288; text-transform: uppercase;
+    margin-top: 14px;
+    opacity: .7;
+  }
+
+  #final {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #0d1730 0%, #05080f 72%);
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.4s ease;
+    padding: 30px 20px; text-align: center;
+  }
+  #final.show { opacity: 1; pointer-events: auto; }
+  #finalSnow { position: absolute; inset: 0; pointer-events: none; }
+  #finalInner {
+    position: relative; z-index: 2; max-width: 520px;
+    transform: translateY(20px);
+    transition: transform 1.4s ease;
+  }
+  #final.show #finalInner { transform: translateY(0); }
+  #finalTitle {
+    font-family: Georgia, serif; font-style: italic;
+    font-size: clamp(24px, 6vw, 36px);
+    color: #fff2cc; margin: 0 0 20px;
+    text-shadow: 0 0 40px rgba(255,220,140,.7);
+  }
+  #finalText {
+    font-family: Georgia, serif; font-style: italic;
+    font-size: clamp(15px, 4vw, 19px);
+    line-height: 1.7; color: #eaf3ff;
+    text-shadow: 0 0 30px rgba(140,180,255,.4);
+    margin-bottom: 30px;
+  }
+  #finalActions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 12px 26px;
+    font-size: 13px; letter-spacing: .06em;
+    border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(140,180,255,.35);
+    background: linear-gradient(180deg, rgba(60,90,160,.35), rgba(30,50,100,.2));
+    color: #e5eeff;
+    transition: all .2s;
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    border-color: rgba(160,200,255,.6);
+    background: linear-gradient(180deg, rgba(80,120,200,.5), rgba(40,70,140,.35));
+    box-shadow: 0 6px 22px rgba(60,110,220,.3);
+  }
+  .btn.gold {
+    border-color: rgba(255,210,110,.55);
+    background: linear-gradient(180deg, rgba(180,140,50,.4), rgba(120,90,30,.25));
+    color: #ffe5a8;
+  }
+  .btn.gold:hover {
+    border-color: rgba(255,220,140,.9);
+    background: linear-gradient(180deg, rgba(210,170,70,.6), rgba(140,105,35,.4));
+    box-shadow: 0 6px 22px rgba(220,170,60,.35);
+  }
+
+  @media (max-width: 420px) {
+    #wrap { padding: 22px 14px 50px; }
+    .answer { font-size: 13px; padding: 11px 14px; }
+    .btn { padding: 11px 22px; font-size: 12px; }
+    #topBtns { gap: 6px; }
+    .topBtn { width: 36px; height: 36px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+<div id="vignette"></div>
+
+<div id="topBtns">
+  <button class="topBtn" id="musicBtn" aria-label="Выключить музыку" title="Фоновая музыка">♪</button>
+  <button class="topBtn" id="fsBtn" aria-label="Полный экран" title="Полный экран">⛶</button>
+</div>
+
+<div id="wrap">
+  <h1 id="title">31 секрет зимы</h1>
+  <p id="sub">открывай по одному в декабре</p>
+
+  <div id="progressRow">
+    <div id="progressBar"><div id="progressFill"></div></div>
+    <div id="progressText"><b id="foundNum">0</b> / 31</div>
+    <button id="resetAllBtn" aria-label="Пройти заново" title="Пройти заново">↺</button>
+  </div>
+
+  <div id="grid"></div>
+
+  <div id="countdown">
+    <p id="countdownTitle">до Нового года осталось</p>
+    <div id="cdClock">
+      <div class="cdUnit"><div class="num" id="cdD">00</div><div class="lbl">дней</div></div>
+      <div class="cdSep">:</div>
+      <div class="cdUnit"><div class="num" id="cdH">00</div><div class="lbl">часов</div></div>
+      <div class="cdSep">:</div>
+      <div class="cdUnit"><div class="num" id="cdM">00</div><div class="lbl">минут</div></div>
+      <div class="cdSep">:</div>
+      <div class="cdUnit"><div class="num" id="cdS">00</div><div class="lbl">секунд</div></div>
+    </div>
+    <div id="cdYear">—</div>
+  </div>
+</div>
+
+<div id="modal">
+  <div id="modalInner">
+    <button id="modalClose" aria-label="Закрыть">×</button>
+    <p id="modalDay"></p>
+
+    <div id="gift">
+      <div id="giftBox">
+        <div id="giftLid"></div>
+        <div id="giftBody"></div>
+        <div id="giftBow"></div>
+      </div>
+    </div>
+
+    <div id="verse"></div>
+    <div id="answers"></div>
+
+    <div id="result">
+      <span class="bigEmoji"></span>
+      <div class="label">секрет зимы</div>
+      <div class="text"></div>
+    </div>
+
+    <div id="photoBlock" class="hidden">
+      <button id="photoBtn" type="button">📷 Добавить фото к этому дню</button>
+      <button id="photoDeleteBtn" type="button" style="display:none;">Удалить фото</button>
+      <div id="photoHint">Хранится только в этом браузере</div>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" style="display:none;">
+
+    <div id="hintText">выбери ответ</div>
+  </div>
+</div>
+
+<div id="final">
+  <canvas id="finalSnow"></canvas>
+  <div id="finalInner">
+    <div id="finalTitle">Все 31 секрет открыты ✨</div>
+    <div id="finalText">Ты прошёл декабрь до конца — и разгадал каждый.<br>Пусть в новом году у тебя будет столько же открытий.<br>С наступающим.</div>
+    <div id="finalActions">
+      <button class="btn gold" id="finalReset">Пройти заново</button>
+      <button class="btn" id="finalClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
+
+  /* ==================== 31 ЗАГАДКА ==================== */
+  const PUZZLES = [
+    { q:'Он приходит в декабре,\nвесь в снегу и в серебре,\nс бородой и красным носом.\nКто же это?', a:['Снеговик','Дед Мороз','Гном','Медведь'], correct:1, emoji:'🎅', secret:'Пусть в новом году тебя ждёт под ёлкой то, о чём ты не смел просить.' },
+    { q:'Зелёная красавица\nв комнате стоит,\nогнями переливается,\nгостей веселит.', a:['Кактус','Пальма','Ёлка','Берёза'], correct:2, emoji:'🎄', secret:'Пусть твой дом весь год будет полон света и людей, которых ты любишь.' },
+    { q:'С неба падают пушинки —\nбелые, холодные,\nна ладошке тают.', a:['Снежинки','Капли','Пух','Бабочки'], correct:0, emoji:'❄️', secret:'Пусть каждая мелочь в новом году окажется для тебя подарком.' },
+    { q:'Что за чудо-коробок?\nОткрываешь —\nсюрприз под бок.', a:['Сундук','Подарок','Шкатулка','Коробка'], correct:1, emoji:'🎁', secret:'Пусть сюрпризы в новом году будут чаще, чем ожидания.' },
+    { q:'Кто рисует на стекле\nузоры в декабре?', a:['Художник','Мороз','Метель','Ветер'], correct:1, emoji:'🧊', secret:'Пусть зима будет к тебе добрее, чем ты к ней.' },
+    { q:'Какая игрушка\nгромко стреляет,\nкак пушка?', a:['Хлопушка','Рогатка','Пистолет','Петарда'], correct:0, emoji:'🎉', secret:'Пусть в новом году будет больше поводов для смеха — громкого и настоящего.' },
+    { q:'Она приходит в шубке белой,\nпомогает дедушке,\nлюбит танцевать.', a:['Золушка','Василиса','Снегурочка','Королева'], correct:2, emoji:'👸', secret:'Пусть в новом году рядом будут те, кто поможет — без просьб.' },
+    { q:'Что за звёздочка на ёлке,\nвсех мигает ярче?', a:['Гирлянда','Луна','Солнце','Фонарик'], correct:0, emoji:'💡', secret:'Пусть твоя жизнь светится так, что даже в темноте видно дорогу.' },
+    { q:'Белый, пушистый,\nна землю ложится,\nвсю зиму лежит.', a:['Снег','Вата','Пух','Мука'], correct:0, emoji:'🌨️', secret:'Пусть всё, что ты посеешь в новом году, прорастёт — и красиво.' },
+    { q:'Что за девица:\nне швея, не мастерица,\nничего сама не шьёт,\nа в иголках круглый год?', a:['Ёжиха','Кактус','Ёлка','Роза'], correct:2, emoji:'🌵', secret:'Пусть в новом году тебе будет тепло даже там, где колючо.' },
+    { q:'Он слетает с неба белым,\nтихо падает, кружится.', a:['Дождь','Град','Туман','Снег'], correct:3, emoji:'❄️', secret:'Пусть всё хорошее в новом году приходит тихо — и остаётся надолго.' },
+    { q:'Какая зимняя забава:\nлетят комья,\nвсе смеются?', a:['Футбол','Прятки','Снежки','Жмурки'], correct:2, emoji:'⛄', secret:'Пусть в новом году ты играешь чаще, чем работаешь.' },
+    { q:'Красавица какая —\nстоит, светло сверкая,\nнаряжена в игрушки и бусы.', a:['Невеста','Ёлка','Витрина','Сцена'], correct:1, emoji:'🎄', secret:'Пусть тебя окружают те, кто видит тебя нарядным — даже когда ты устал.' },
+    { q:'Внучка деда,\nв шубке белой,\nпомогает дедушке.', a:['Внучка','Снегурочка','Золушка','Принцесса'], correct:1, emoji:'👸', secret:'Пусть в новом году ты найдёшь того, кому можно помогать — и кто поможет тебе.' },
+    { q:'Что за чудо:\nв белом зале,\nвсе танцуют на балу?', a:['Балерины','Гости','Снежинки','Снеговики'], correct:2, emoji:'🩰', secret:'Пусть в новом году у тебя будет свой бал — и своя музыка.' },
+    { q:'Не колючий, светло-синий,\nпо кустам развешан...', a:['Иней','Туман','Дождь','Снег'], correct:0, emoji:'✨', secret:'Пусть в новом году будет больше дней, когда хочется смотреть в окно.' },
+    { q:'Что за праздник в декабре,\nгде все дарят подарки?', a:['День рождения','8 марта','Хэллоуин','Новый год'], correct:3, emoji:'🥳', secret:'Пусть в новом году у тебя будет повод дарить — и получать.' },
+    { q:'Что за чудо-часы\nбьют 12 раз в году?', a:['Будильник','Куранты','Наручные','Песочные'], correct:1, emoji:'🕰️', secret:'Пусть в новом году у тебя будет время на всё, что тебе важно.' },
+    { q:'Как называется ночь\nс 31 декабря на 1 января?', a:['Рождественская','Зимняя','Новогодняя','Волшебная'], correct:2, emoji:'🌙', secret:'Пусть эта ночь запомнится тебе надолго — и только хорошим.' },
+    { q:'Что за песня:\n«В лесу родилась...»', a:['Снежинка','Ёлочка','Зимушка','Мороз'], correct:1, emoji:'🎵', secret:'Пусть в новом году в твоей жизни будет своя песня — которую хочется петь.' },
+    { q:'Что за красавица на небе\nв новогоднюю ночь\nсветит ярко?', a:['Луна','Комета','Спутник','Звезда'], correct:3, emoji:'⭐', secret:'Пусть твоя звезда в новом году окажется ближе, чем кажется.' },
+    { q:'Что за волшебник\nкладёт подарки под ёлку?', a:['Гном','Домовой','Дед Мороз','Леший'], correct:2, emoji:'🎅', secret:'Пусть в новом году чудо случится именно с тобой — и ты не пропустишь его.' },
+    { q:'Что за бусы на ёлке висят,\nразноцветные, блестят?', a:['Бантики','Шары','Бусы','Гирлянда'], correct:2, emoji:'📿', secret:'Пусть в новом году у тебя будет много поводов наряжаться.' },
+    { q:'Что за день в году —\nсамый волшебный,\nвсе ждут чуда?', a:['Понедельник','Отпуск','День рождения','Новый год'], correct:3, emoji:'🎆', secret:'Пусть чудо в новом году окажется в твоём расписании.' },
+    { q:'Что за снежный человек\nстоит во дворе,\nс морковкой вместо носа?', a:['Гном','Снеговик','Медведь','Дед'], correct:1, emoji:'⛄', secret:'Пусть в новом году у тебя будет кто-то, кто просто стоит рядом — и этого достаточно.' },
+    { q:'Что за волшебные сани\nвезут Деда Мороза?', a:['Карета','Сани','Поезд','Автомобиль'], correct:1, emoji:'🛷', secret:'Пусть твой путь в новом году будет ровным — и с попутным ветром.' },
+    { q:'Что за зимняя птица\nс красной грудкой?', a:['Синица','Воробей','Снегирь','Голубь'], correct:2, emoji:'🐦', secret:'Пусть в новом году к тебе прилетают только добрые вести.' },
+    { q:'Что за месяц\nначинает год?', a:['Декабрь','Январь','Февраль','Ноябрь'], correct:1, emoji:'📅', secret:'Пусть твой январь будет медленным и мягким — как хороший сон.' },
+    { q:'Что за узор на окне\nзимой рисует мороз?', a:['Цветы','Листья','Узоры','Звёзды'], correct:2, emoji:'🌬️', secret:'Пусть твоя жизнь в новом году будет соткана из красивых узоров.' },
+    { q:'Что за угощение\nна новогоднем столе\nс мандаринами?', a:['Оливье','Борщ','Плов','Пельмени'], correct:0, emoji:'🥗', secret:'Пусть твой новогодний стол будет полон — и людей, и еды, и разговоров.' },
+    { q:'Что за волшебное слово\nговорят в новогоднюю ночь\nперед желанием?', a:['Пожалуйста','Спасибо','Загадываю','Загадал'], correct:2, emoji:'🌠', secret:'Пусть твоё самое тихое желание окажется самым сильным — и сбудется.' }
+  ];
+  while (PUZZLES.length < 31) {
+    PUZZLES.push({ q:'Что за чудо в Новый год\nждёт нас под ёлкой?', a:['Подарок','Снег','Ёлка','Гость'], correct:0, emoji:'🎁', secret:'Пусть в новом году сбудется то, что ты загадал под бой курантов.' });
+  }
+
+  /* ==================== ЗВУК ==================== */
+  let actx = null, master = null, musicOn = true, musicStarted = false;
+  let musicMaster = null, musicCtx = null;
+  const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+
+  function ensureAudio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = new AC();
+      master = actx.createGain(); master.gain.value = 0.35;
+      master.connect(actx.destination);
+    }
+    if (actx.state === "suspended") actx.resume();
+  }
+  function note(freq, t0, vol, dur, detune) {
+    const o1 = actx.createOscillator(); o1.type = "sine";
+    o1.frequency.setValueAtTime(freq, t0);
+    if (detune) o1.detune.setValueAtTime(detune, t0);
+    const o2 = actx.createOscillator(); o2.type = "sine";
+    o2.frequency.setValueAtTime(freq * 2, t0);
+    const g2 = actx.createGain(); g2.gain.value = 0.18; o2.connect(g2);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o1.connect(g); g2.connect(g); g.connect(master);
+    o1.start(t0); o2.start(t0);
+    o1.stop(t0 + dur + 0.05); o2.stop(t0 + dur + 0.05);
+  }
+  function clickSound() {
+    ensureAudio(); if (!actx) return;
+    note(SCALE[Math.floor(Math.random() * SCALE.length)], actx.currentTime + 0.01, 0.07, 0.3, 0);
+  }
+  function successSound() {
+    ensureAudio(); if (!actx) return;
+    const now = actx.currentTime + 0.02;
+    [0, 2, 4, 5].forEach((n, i) => note(SCALE[n], now + i * 0.1, 0.15, 1.5, 0));
+    note(SCALE[0] / 2, now, 0.07, 2, 0);
+  }
+  function errorSound() {
+    ensureAudio(); if (!actx) return;
+    const now = actx.currentTime;
+    const o = actx.createOscillator(); o.type = "triangle";
+    o.frequency.setValueAtTime(220, now);
+    o.frequency.exponentialRampToValueAtTime(110, now + 0.35);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.15, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+    o.connect(g); g.connect(master);
+    o.start(now); o.stop(now + 0.42);
+  }
+  function fanfare() {
+    ensureAudio(); if (!actx) return;
+    const now = actx.currentTime + 0.02;
+    [0, 2, 4, 5, 4, 5, 7].forEach((n, i) => note(SCALE[n % SCALE.length], now + i * 0.13, 0.16, 2, 0));
+  }
+
+  function startMusic() {
+    if (musicStarted) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    musicStarted = true;
+    musicCtx = new AC();
+    if (musicCtx.state === 'suspended') musicCtx.resume();
+    const ctx = musicCtx, now = ctx.currentTime;
+    musicMaster = ctx.createGain();
+    musicMaster.gain.setValueAtTime(0.0001, now);
+    musicMaster.gain.exponentialRampToValueAtTime(musicOn ? 0.15 : 0.0001, now + 4);
+    musicMaster.connect(ctx.destination);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass'; filter.frequency.value = 460; filter.Q.value = 0.7;
+    const fLFO = ctx.createOscillator(); fLFO.frequency.value = 0.06;
+    const fLG = ctx.createGain(); fLG.gain.value = 220;
+    fLFO.connect(fLG); fLG.connect(filter.frequency); fLFO.start();
+    const padGain = ctx.createGain(); padGain.gain.value = 0.5;
+    const pLFO = ctx.createOscillator(); pLFO.frequency.value = 0.1;
+    const pLG = ctx.createGain(); pLG.gain.value = 0.15;
+    pLFO.connect(pLG); pLG.connect(padGain.gain); pLFO.start();
+    [110, 164.81, 220, 329.63].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine'; osc.frequency.value = f;
+      osc.detune.value = (i - 1.5) * 3;
+      const g = ctx.createGain(); g.gain.value = 0.18;
+      osc.connect(g); g.connect(filter); osc.start();
+    });
+    filter.connect(padGain); padGain.connect(musicMaster);
+    function bell() {
+      if (!musicStarted) return;
+      if (musicOn) {
+        const t = ctx.currentTime + 0.05;
+        const f = SCALE[Math.floor(Math.random() * SCALE.length)];
+        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.07, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+        o.connect(g); g.connect(musicMaster);
+        o.start(t); o.stop(t + 2.8);
+      }
+      setTimeout(bell, 5000 + Math.random() * 6000);
+    }
+    setTimeout(bell, 3000);
+  }
+
+  const musicBtn = document.getElementById('musicBtn');
+  musicBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    musicOn = !musicOn;
+    musicBtn.classList.toggle('off', !musicOn);
+    musicBtn.setAttribute('aria-label', musicOn ? 'Выключить музыку' : 'Включить музыку');
+    if (!musicStarted) { startMusic(); return; }
+    if (!musicMaster) return;
+    const now = musicCtx.currentTime;
+    musicMaster.gain.cancelScheduledValues(now);
+    musicMaster.gain.setValueAtTime(Math.max(musicMaster.gain.value, 0.0001), now);
+    musicMaster.gain.exponentialRampToValueAtTime(musicOn ? 0.15 : 0.0001, now + 1.2);
+  });
+  document.addEventListener('pointerdown', function once() {
+    document.removeEventListener('pointerdown', once);
+    if (musicOn && !musicStarted) startMusic();
+  }, { once: true });
+
+  /* ==================== FULLSCREEN ==================== */
+  const fsBtn = document.getElementById('fsBtn');
+  function updateFsIcon() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    fsBtn.title = isFs ? 'Выйти из полноэкранного' : 'Полный экран';
+    fsBtn.setAttribute('aria-label', fsBtn.title);
+    fsBtn.style.opacity = isFs ? '0.85' : '1';
+  }
+  fsBtn.addEventListener('click', async e => {
+    e.stopPropagation();
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (el.msRequestFullscreen) el.msRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+      }
+    } catch (err) { console.warn('Fullscreen:', err); }
+    updateFsIcon();
+  });
+  document.addEventListener('fullscreenchange', updateFsIcon);
+  document.addEventListener('webkitfullscreenchange', updateFsIcon);
+
+  /* ==================== НЕБО ==================== */
+  const skyCv = document.getElementById('sky');
+  const skyCtx = skyCv.getContext('2d');
+  let W = 0, H = 0, stars = [], snow = [], tGlobal = 0;
+
+  function resizeSky() {
+    const d = DPR();
+    W = innerWidth; H = innerHeight;
+    skyCv.width = W * d; skyCv.height = H * d;
+    skyCtx.setTransform(d, 0, 0, d, 0, 0);
+    const count = Math.round((W * H) / 10000);
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 0.3 + Math.random() * 1.2,
+      p: Math.random() * Math.PI * 2,
+      s: 0.005 + Math.random() * 0.018,
+      b: 0.2 + Math.random() * 0.65
+    }));
+    const sc = Math.min(70, Math.round((W * H) / 18000));
+    snow = Array.from({ length: sc }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 0.6 + Math.random() * 1.7,
+      s: 0.2 + Math.random() * 0.9,
+      a: 0.2 + Math.random() * 0.5,
+      drift: (Math.random() - 0.5) * 0.4
+    }));
+  }
+  function drawSky() {
+    tGlobal += 0.016;
+    skyCtx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      const a = s.b * (0.55 + 0.45 * Math.sin(tGlobal * s.s * 60 + s.p));
+      skyCtx.beginPath();
+      skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      skyCtx.fillStyle = 'rgba(200,220,255,' + a.toFixed(3) + ')';
+      skyCtx.fill();
+    }
+    for (const f of snow) {
+      f.y += f.s; f.x += f.drift;
+      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+      if (f.x < -6) f.x = W + 6;
+      if (f.x > W + 6) f.x = -6;
+      skyCtx.beginPath();
+      skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      skyCtx.fillStyle = 'rgba(220,235,255,' + f.a + ')';
+      skyCtx.fill();
+    }
+    requestAnimationFrame(drawSky);
+  }
+
+  /* ==================== ЛОГИКА ==================== */
+  const TOTAL = 31;
+  const STORAGE_KEY = 'advent_secrets_v1';
+  const IMAGES_KEY = 'advent_images_v1';
+
+  function getToday() {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate() };
+  }
+  function isFreeMode() { return getToday().month !== 11; }
+  function isDayUnlocked(dayNum) {
+    if (isFreeMode()) return true;
+    return dayNum <= getToday().day;
+  }
+  function loadOpened() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return new Set();
+      return new Set(arr.filter(n => Number.isInteger(n) && n >= 1 && n <= TOTAL));
+    } catch (e) { return new Set(); }
+  }
+  function saveOpened(set) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+  }
+
+  /* ---- картинки ---- */
+  let images = {};
+  function loadImages() {
+    try {
+      const raw = localStorage.getItem(IMAGES_KEY);
+      if (!raw) return {};
+      const obj = JSON.parse(raw);
+      if (typeof obj !== 'object' || !obj) return {};
+      const clean = {};
+      Object.keys(obj).forEach(k => {
+        const n = parseInt(k, 10);
+        if (Number.isInteger(n) && n >= 1 && n <= TOTAL && typeof obj[k] === 'string') {
+          clean[n] = obj[k];
+        }
+      });
+      return clean;
+    } catch (e) { return {}; }
+  }
+  function saveImages() {
+    try {
+      localStorage.setItem(IMAGES_KEY, JSON.stringify(images));
+      return true;
+    } catch (e) {
+      if (e.name === 'QuotaExceededError' || e.code === 22) {
+        alert('Не хватает места в браузере для этого фото. Попробуй меньший файл или удали другие фото.');
+      } else {
+        console.warn('saveImages error:', e);
+      }
+      return false;
+    }
+  }
+
+  function compressImage(file, maxSize = 400, quality = 0.7) {
+    return new Promise((resolve, reject) => {
+      if (!file.type.startsWith('image/')) {
+        reject(new Error('not image')); return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+          else if (h >= w && h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try { resolve(cv.toDataURL('image/jpeg', quality)); }
+          catch (err) { reject(err); }
+        };
+        img.onerror = () => reject(new Error('img decode'));
+        img.src = e.target.result;
+      };
+      reader.onerror = () => reject(new Error('read'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  let opened = loadOpened();
+  images = loadImages();
+
+  const grid = document.getElementById('grid');
+  const progressFill = document.getElementById('progressFill');
+  const foundNum = document.getElementById('foundNum');
+  const resetAllBtn = document.getElementById('resetAllBtn');
+
+  function renderGrid() {
+    grid.innerHTML = '';
+    for (let i = 1; i <= TOTAL; i++) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cell';
+      cell.dataset.day = i;
+      const isOpened = opened.has(i);
+      const isUnlocked = isDayUnlocked(i);
+      if (isOpened) cell.classList.add('opened');
+      else if (!isUnlocked) cell.classList.add('locked');
+
+      const img = images[i];
+      const backContent = img
+        ? '<img class="photo" src="' + img + '" alt="">'
+        : '<div class="emoji">' + PUZZLES[i - 1].emoji + '</div>';
+
+      cell.innerHTML =
+        '<div class="inner">' +
+          '<div class="face front">' +
+            '<div class="bow"></div>' +
+            '<div class="num">' + i + '</div>' +
+          '</div>' +
+          '<div class="face back">' + backContent + '</div>' +
+        '</div>';
+
+      cell.addEventListener('click', () => handleCellClick(i, cell));
+      grid.appendChild(cell);
+    }
+    updateProgress();
+  }
+
+  function updateCellBack(dayNum) {
+    const cell = grid.querySelector('.cell[data-day="' + dayNum + '"]');
+    if (!cell) return;
+    const back = cell.querySelector('.back');
+    if (!back) return;
+    const img = images[dayNum];
+    back.innerHTML = img
+      ? '<img class="photo" src="' + img + '" alt="">'
+      : '<div class="emoji">' + PUZZLES[dayNum - 1].emoji + '</div>';
+  }
+
+  function updateProgress() {
+    const n = opened.size;
+    foundNum.textContent = n;
+    progressFill.style.width = (n / TOTAL * 100) + '%';
+  }
+
+  resetAllBtn.addEventListener('click', () => {
+    if (opened.size === 0) return;
+    if (!confirm('Закрыть все секреты и начать заново?\n(фотографии останутся)')) return;
+    opened.clear();
+    saveOpened(opened);
+    document.getElementById('final').classList.remove('show');
+    renderGrid();
+    clickSound();
+  });
+
+  /* ==================== МОДАЛКА ==================== */
+  const modal = document.getElementById('modal');
+  const modalDay = document.getElementById('modalDay');
+  const verseEl = document.getElementById('verse');
+  const answersEl = document.getElementById('answers');
+  const resultEl = document.getElementById('result');
+  const resultEmoji = resultEl.querySelector('.bigEmoji');
+  const resultText = resultEl.querySelector('.text');
+  const hintText = document.getElementById('hintText');
+  const giftEl = document.getElementById('gift');
+  const modalClose = document.getElementById('modalClose');
+  const photoBlock = document.getElementById('photoBlock');
+  const photoBtn = document.getElementById('photoBtn');
+  const photoDeleteBtn = document.getElementById('photoDeleteBtn');
+  const photoInput = document.getElementById('photoInput');
+
+  let currentDay = null;
+
+  function renderResultContent(dayNum) {
+    const p = PUZZLES[dayNum - 1];
+    const img = images[dayNum];
+    // убираем старое
+    const oldImg = resultEl.querySelector('.photoLarge');
+    if (oldImg) oldImg.remove();
+    if (img) {
+      resultEmoji.style.display = 'none';
+      const el = document.createElement('img');
+      el.className = 'photoLarge';
+      el.src = img;
+      el.alt = '';
+      resultEl.insertBefore(el, resultEl.firstChild);
+    } else {
+      resultEmoji.style.display = '';
+      resultEmoji.textContent = p.emoji;
+    }
+    resultText.textContent = p.secret;
+  }
+
+  function renderPhotoBlock(dayNum) {
+    if (!dayNum) { photoBlock.classList.add('hidden'); return; }
+    photoBlock.classList.remove('hidden');
+    if (images[dayNum]) {
+      photoBtn.textContent = '📷 Заменить фото';
+      photoDeleteBtn.style.display = '';
+    } else {
+      photoBtn.textContent = '📷 Добавить фото к этому дню';
+      photoDeleteBtn.style.display = 'none';
+    }
+  }
+
+  function handleCellClick(dayNum, cell) {
+    if (opened.has(dayNum)) { showOpenedSecret(dayNum); return; }
+    if (!isDayUnlocked(dayNum)) {
+      cell.animate([
+        {transform:'translateX(0)'},
+        {transform:'translateX(-3px)'},
+        {transform:'translateX(3px)'},
+        {transform:'translateX(0)'}
+      ], {duration: 300});
+      return;
+    }
+    openPuzzle(dayNum, cell);
+  }
+
+  function openPuzzle(dayNum, cell) {
+    currentDay = { day: dayNum, cell };
+    const p = PUZZLES[dayNum - 1];
+    modalDay.textContent = 'секрет № ' + dayNum;
+    verseEl.textContent = p.q;
+    verseEl.classList.remove('error');
+    resultEl.classList.remove('show');
+    giftEl.classList.remove('open');
+    hintText.textContent = 'выбери ответ';
+    hintText.style.display = '';
+    renderPhotoBlock(null);
+
+    answersEl.innerHTML = '';
+    const letters = ['А','Б','В','Г'];
+    p.a.forEach((ans, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'answer';
+      btn.innerHTML = '<span class="letter">' + letters[i] + '</span><span>' + ans + '</span>';
+      btn.addEventListener('click', () => chooseAnswer(i, btn));
+      answersEl.appendChild(btn);
+    });
+
+    modal.classList.add('show');
+    clickSound();
+  }
+
+  function chooseAnswer(idx, btn) {
+    if (!currentDay) return;
+    const p = PUZZLES[currentDay.day - 1];
+    if (btn.classList.contains('right')) return;
+
+    if (idx === p.correct) {
+      btn.classList.add('right');
+      answersEl.querySelectorAll('.answer').forEach(b => { b.style.pointerEvents = 'none'; });
+      successSound();
+      giftEl.classList.add('open');
+      hintText.style.display = 'none';
+
+      renderResultContent(currentDay.day);
+      setTimeout(() => resultEl.classList.add('show'), 350);
+
+      opened.add(currentDay.day);
+      saveOpened(opened);
+      updateProgress();
+
+      const cell = currentDay.cell;
+      setTimeout(() => {
+        cell.classList.add('opened', 'just-opened');
+        setTimeout(() => cell.classList.remove('just-opened'), 900);
+      }, 400);
+
+      setTimeout(() => renderPhotoBlock(currentDay.day), 800);
+
+      if (opened.size === TOTAL) setTimeout(showFinal, 1800);
+    } else {
+      btn.classList.add('wrong');
+      errorSound();
+      verseEl.classList.add('error');
+      setTimeout(() => {
+        btn.classList.remove('wrong');
+        verseEl.classList.remove('error');
+      }, 600);
+    }
+  }
+
+  function showOpenedSecret(dayNum) {
+    const p = PUZZLES[dayNum - 1];
+    currentDay = { day: dayNum, cell: null };
+
+    modalDay.textContent = 'секрет № ' + dayNum;
+    verseEl.textContent = p.q;
+    verseEl.classList.remove('error');
+    answersEl.innerHTML = '';
+    giftEl.classList.add('open');
+    hintText.style.display = 'none';
+
+    renderResultContent(dayNum);
+    resultEl.classList.add('show');
+    renderPhotoBlock(dayNum);
+
+    modal.classList.add('show');
+    clickSound();
+  }
+
+  modalClose.addEventListener('click', () => modal.classList.remove('show'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('show'); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.classList.contains('show')) modal.classList.remove('show');
+  });
+
+  /* ---- загрузка фото ---- */
+  photoBtn.addEventListener('click', () => {
+    photoInput.click();
+  });
+  photoInput.addEventListener('change', async () => {
+    if (!photoInput.files || !photoInput.files[0]) return;
+    if (!currentDay) return;
+    const file = photoInput.files[0];
+    if (file.size > 8 * 1024 * 1024) {
+      alert('Файл слишком большой. Максимум 8 МБ.');
+      photoInput.value = '';
+      return;
+    }
+    photoBtn.disabled = true;
+    photoBtn.textContent = 'Сжимаю…';
+    try {
+      const dataUrl = await compressImage(file);
+      const prev = images[currentDay.day];
+      images[currentDay.day] = dataUrl;
+      if (!saveImages()) {
+        if (prev) images[currentDay.day] = prev;
+        else delete images[currentDay.day];
+      } else {
+        renderPhotoBlock(currentDay.day);
+        renderResultContent(currentDay.day);
+        updateCellBack(currentDay.day);
+        clickSound();
+      }
+    } catch (err) {
+      alert('Не удалось загрузить картинку. Попробуй другой файл.');
+      console.warn(err);
+    } finally {
+      photoBtn.disabled = false;
+      photoInput.value = '';
+      renderPhotoBlock(currentDay.day);
+    }
+  });
+
+  photoDeleteBtn.addEventListener('click', () => {
+    if (!currentDay) return;
+    if (!images[currentDay.day]) return;
+    if (!confirm('Удалить фото этого дня?')) return;
+    delete images[currentDay.day];
+    saveImages();
+    renderPhotoBlock(currentDay.day);
+    renderResultContent(currentDay.day);
+    updateCellBack(currentDay.day);
+    clickSound();
+  });
+
+  /* ==================== ОБРАТНЫЙ ОТСЧЁТ ==================== */
+  const cdD = document.getElementById('cdD'), cdH = document.getElementById('cdH');
+  const cdM = document.getElementById('cdM'), cdS = document.getElementById('cdS');
+  const cdClock = document.getElementById('cdClock');
+  const cdYear = document.getElementById('cdYear');
+
+  function nextNY() { const now = new Date(); return new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0); }
+  let cdTarget = nextNY();
+  cdYear.textContent = '— ' + cdTarget.getFullYear() + ' —';
+
+  function tickCountdown() {
+    const now = new Date();
+    let diff = Math.max(0, cdTarget - now);
+    if (diff === 0) {
+      cdTarget = new Date(new Date().getFullYear() + 1, 0, 1);
+      cdYear.textContent = '— ' + cdTarget.getFullYear() + ' —';
+      diff = Math.max(0, cdTarget - now);
+    }
+    const d = Math.floor(diff / 86400000); diff -= d * 86400000;
+    const h = Math.floor(diff / 3600000); diff -= h * 3600000;
+    const m = Math.floor(diff / 60000); diff -= m * 60000;
+    const s = Math.floor(diff / 1000);
+    cdD.textContent = String(d).padStart(2, '0');
+    cdH.textContent = String(h).padStart(2, '0');
+    cdM.textContent = String(m).padStart(2, '0');
+    cdS.textContent = String(s).padStart(2, '0');
+    const totalSec = Math.floor((cdTarget - now) / 1000);
+    if (totalSec <= 60 && totalSec > 0) cdClock.classList.add('final');
+    else cdClock.classList.remove('final');
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  /* ==================== ФИНАЛ ==================== */
+  const finalEl = document.getElementById('final');
+  const fCv = document.getElementById('finalSnow');
+  const fCtx = fCv.getContext('2d');
+  let fW = 0, fH = 0, ff = [], fLast = 0, fActive = false;
+
+  function resizeFinalSnow() {
+    const d = DPR();
+    fW = innerWidth; fH = innerHeight;
+    fCv.width = fW * d; fCv.height = fH * d;
+    fCtx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function startFinalSnow() {
+    resizeFinalSnow();
+    ff = Array.from({ length: 100 }, () => ({
+      x: Math.random() * fW, y: Math.random() * fH,
+      r: 0.6 + Math.random() * 2,
+      s: 0.3 + Math.random() * 1.2,
+      a: 0.3 + Math.random() * 0.6,
+      drift: (Math.random() - 0.5) * 0.5
+    }));
+    if (!fActive) { fActive = true; requestAnimationFrame(fLoop); }
+  }
+  function fLoop(now) {
+    if (!fActive) return;
+    const dt = fLast ? Math.min((now - fLast) / 16.667, 3) : 1;
+    fLast = now;
+    fCtx.clearRect(0, 0, fW, fH);
+    for (const s of ff) {
+      s.y += s.s * dt; s.x += s.drift * dt;
+      if (s.y > fH + 6) { s.y = -6; s.x = Math.random() * fW; }
+      if (s.x < -6) s.x = fW + 6;
+      if (s.x > fW + 6) s.x = -6;
+      fCtx.beginPath();
+      fCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      fCtx.fillStyle = 'rgba(220,235,255,' + s.a + ')';
+      fCtx.fill();
+    }
+    requestAnimationFrame(fLoop);
+  }
+  function showFinal() {
+    finalEl.classList.add('show');
+    startFinalSnow();
+    fanfare();
+  }
+  document.getElementById('finalReset').addEventListener('click', () => {
+    opened.clear();
+    saveOpened(opened);
+    finalEl.classList.remove('show');
+    renderGrid();
+    clickSound();
+  });
+  document.getElementById('finalClose').addEventListener('click', () => {
+    finalEl.classList.remove('show');
+  });
+
+  /* ==================== СТАРТ ==================== */
+  addEventListener('resize', () => {
+    resizeSky();
+    if (fActive) resizeFinalSnow();
+  });
+  resizeSky();
+  requestAnimationFrame(drawSky);
+  renderGrid();
+})();
+</script>
+</body>
+</html>
